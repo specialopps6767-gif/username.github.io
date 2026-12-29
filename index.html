@@ -34,7 +34,7 @@
         <div class="hero-content">
             <h1>Premium Car Detailing</h1>
             <p>Your Car Deserves to Shine</p>
-            <a class="cta-button" style="display:inline-block;text-decoration:none;margin:0.5rem" href="sms:+61461594295?body=Hi%20Luxxe%2C%20I%27d%20like%20to%20book.%0AName%3A%20%0ASuburb%3A%20%0ACar%20%28make%20and%20model%29%3A%20%0APackage%3A%20%0APreferred%20day%3A%20">Text to Book</a>
+            <a class="cta-button" style="display:inline-block;text-decoration:none;margin:0.5rem" href="#book">Book Now</a>
             <button class="cta-button" style="margin:0.5rem" onclick="scrollToSection('pricing')">View Pricing</button>
         </div>
         <div class="hero-overlay"></div>
@@ -209,7 +209,7 @@
             </div>
 
             <div style="text-align:center;margin-top:2rem">
-                <a class="cta-button" style="display:inline-block;text-decoration:none;margin:0.5rem" href="sms:+61461594295?body=Hi%20Luxxe%2C%20I%27d%20like%20to%20book.%0AName%3A%20%0ASuburb%3A%20%0ACar%20%28make%20and%20model%29%3A%20%0APackage%3A%20%0APreferred%20day%3A%20">Text to Book</a>
+                <a class="cta-button" style="display:inline-block;text-decoration:none;margin:0.5rem" href="#book">Book Now</a>
                 <p>Or text us on 0461 594 295</p>
             </div>
         </div>
@@ -240,6 +240,29 @@
                     </div>
                 </div>
                 
+                <form class="contact-form" id="book">
+                    <h3>Book a Detail</h3>
+                    <div class="form-group"><input name="name" placeholder="Your name" aria-label="Your name" required></div>
+                    <div class="form-group"><input name="suburb" placeholder="Suburb" aria-label="Suburb" required></div>
+                    <div class="form-group"><input name="car" placeholder="Car make and model" aria-label="Car make and model" required></div>
+                    <select name="size" aria-label="Car size" required style="width:100%;padding:1rem 1.1rem;font:inherit;color:var(--ink);background:var(--mist);border:2px solid transparent;border-radius:14px">
+                        <option value="">Choose your car size</option>
+                        <option value="0">Small (Hatchback / Small SUV)</option>
+                        <option value="1">Medium (Sedan / Coupe / Medium SUV)</option>
+                        <option value="2">Large (Large SUV / Ute / 4WD 7+ seats)</option>
+                    </select>
+                    <select name="pack" aria-label="Package" required style="width:100%;padding:1rem 1.1rem;font:inherit;color:var(--ink);background:var(--mist);border:2px solid transparent;border-radius:14px">
+                        <option value="">Choose a package</option>
+                        <option value="0">Interior Detailing</option>
+                        <option value="1">Exterior Washing</option>
+                        <option value="2">Combined Package</option>
+                    </select>
+                    <div class="form-group"><input name="day" placeholder="Preferred day and time" aria-label="Preferred day and time" required></div>
+                    <p id="bookPrice" aria-live="polite"></p>
+                    <button class="submit-btn" type="submit">Send by Text</button>
+                    <p>This opens your messages app. Press send there to request your booking. On a computer, text 0461 594 295.</p>
+                </form>
+
                 <div class="social-links">
                     <a href="https://www.instagram.com/luxxe.auto" target="_blank" class="social-link instagram"></a>
                     <a href="https://www.facebook.com/people/Luxxe-AutoDetailing/pfbid0qmL8zgjswH6nRAWx5TfrChXpJFnxT5W8GENmQ5WKRzMLPjFRiMXcAL5WpWUpm2TUl/?mibextid=wwXlfr&rdid=W7EuFSaMCRReKqAM&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F18cnWTxpHY%2F%3Fmibextid%3DwwXlfr" target="_blank" class="social-link facebook"></a>
@@ -259,5 +282,24 @@
     </footer>
 
     <script src="script.js"></script>
+<script>
+    (() => {
+        const f = document.getElementById('book');
+        // Prices are read from the pricing cards, so you only edit them in one place
+        const price = () => f.size.value && f.pack.value
+            ? document.querySelectorAll('.pricing-card')[f.pack.value].querySelectorAll('.price')[f.size.value].textContent
+            : '';
+        const show = () => document.getElementById('bookPrice').textContent = price() ? 'Base price: ' + price() : '';
+        f.addEventListener('change', show);
+        f.addEventListener('submit', e => {
+            e.preventDefault();
+            const text = sel => sel.options[sel.selectedIndex].text;
+            const body = ["Hi Luxxe, I'd like to book.", 'Name: ' + f.elements.name.value, 'Suburb: ' + f.suburb.value,
+                'Car: ' + f.car.value, 'Size: ' + text(f.size), 'Package: ' + text(f.pack),
+                'Base price: ' + price(), 'Preferred: ' + f.day.value].join('\n');
+            location.href = 'sms:+61461594295?body=' + encodeURIComponent(body);
+        });
+    })();
+    </script>
 </body>
 </html>
