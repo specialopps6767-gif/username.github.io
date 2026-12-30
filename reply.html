@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
+<title>Reply to booking | Luxxe</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="booking.css"></head>
+<body>
+<main class="panel">
+  <h1>Reply to booking</h1>
+  <p id="who">Open this page from the link in a booking email.</p>
+  <div id="actions" hidden>
+    <a class="submit-btn" id="approve">Approve by text</a>
+    <label>Another time to suggest<input id="when" placeholder="e.g. Sat 9 Jan at 10am"></label>
+    <a class="submit-btn" id="suggest">Suggest this time by text</a>
+    <a class="submit-btn" id="decline">Decline by text</a>
+    <p>Each button opens a message from your phone. Check it, then press send.</p>
+  </div>
+</main>
+<script>
+(() => {
+    const q = new URLSearchParams(location.hash.slice(1));
+    const mobile = (q.get('m') || '').replace(/[^\d+]/g, '');
+    if (!mobile) return;
+    const $ = id => document.getElementById(id);
+    const name = q.get('n'), service = q.get('s'), price = q.get('p'), when = q.get('d') + ', ' + q.get('t');
+    $('who').textContent = `${name} (${mobile}): ${service}, ${price}, ${when}`;
+    $('actions').hidden = false;
+    const sms = text => `sms:${mobile}?body=${encodeURIComponent(`Hi ${name}, it's Luxxe Auto Detailings. ${text}`)}`;
+    $('approve').href = sms(`Your ${service} is confirmed for ${when}. Base price ${price}.`);
+    $('decline').href = sms(`Sorry, we can't take your ${service} booking for ${when}. Thanks for thinking of us.`);
+    const suggest = () => $('suggest').href = sms(`We can't do ${when}. Would ${$('when').value || '[new time]'} work for your ${service}?`);
+    $('when').addEventListener('input', suggest);
+    suggest();
+})();
+</script>
+</body>
+</html>
